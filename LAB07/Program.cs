@@ -22,13 +22,12 @@ namespace GameLibrary
                 string choice = Console.ReadLine() ?? "";
                 switch (choice)
                 {
-                    case "1": ShowAbout(); break;
-                    case "2": Console.WriteLine("Таблицю додамо наступним кроком."); break;
-                    case "3": Console.WriteLine("Звіт додамо наступним кроком."); break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowCostTable(); Pause(); break;
+                    case "3": Console.WriteLine("Ще не готово."); Pause(); break;
                     case "0": running = false; break;
-                    default: Console.WriteLine("Невідомий пункт меню."); break;
+                    default: Console.WriteLine("Невідомий пункт."); Pause(); break;
                 }
-                if (running) { Console.WriteLine("Натисніть Enter..."); Console.ReadLine(); Console.Clear(); }
             }
         }
 
@@ -39,6 +38,20 @@ namespace GameLibrary
             Console.WriteLine("Поля: код int, назва string, студія string, жанр int,");
             Console.WriteLine("рік виходу int, ціна double, години double, оцінка int.");
             Console.WriteLine("Підсумки: витрати та години за жанрами.");
+        }
+
+        static void ShowCostTable()
+        {
+            Console.WriteLine($"{"Годин",10}{"Вартість",14}");
+            for (double h = 1; h <= 8.001; h += 0.5)
+                Console.WriteLine($"{h,10:F1}{h * 12.5,14:F2}");
+        }
+
+        static void Pause()
+        {
+            Console.WriteLine("Натисніть Enter...");
+            Console.ReadLine();
+            Console.Clear();
         }
     }
 }
