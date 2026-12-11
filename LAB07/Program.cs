@@ -323,6 +323,7 @@ namespace GameLibrary
             if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
             Console.WriteLine("1. За частиною назви");
             Console.WriteLine("2. За діапазоном цін");
+            Console.WriteLine("3. За назвою, студією або жанром");
             string choice = Console.ReadLine() ?? "";
             int found = 0;
             if (choice == "1")
@@ -343,6 +344,28 @@ namespace GameLibrary
                 for (int i = 0; i < count; i++)
                     if (prices[i] >= from && prices[i] <= to)
                     { if (found == 0) PrintHeader(); PrintRow(i); found++; }
+            }
+            else if (choice == "3")
+            {
+                Console.Write("Пошуковий запит: ");
+                string query = Normalize(Console.ReadLine() ?? "");
+                if (query.Length == 0) { Console.WriteLine("Запит порожній."); return; }
+                Console.WriteLine("1. Будь-де у тексті; 2. Лише з початку");
+                int mode = ReadInt("Режим: ", 1, 2);
+                for (int i = 0; i < count; i++)
+                {
+                    string field = "";
+                    if (TextMatches(titles[i], query, mode)) field = "назва";
+                    else if (TextMatches(studios[i], query, mode)) field = "студія";
+                    else if (TextMatches(GenreName(genreIds[i]), query, mode)) field = "жанр";
+                    if (field.Length > 0)
+                    {
+                        if (found == 0) PrintHeader();
+                        PrintRow(i);
+                        Console.WriteLine("Збіг у полі: " + field);
+                        found++;
+                    }
+                }
             }
             else { Console.WriteLine("Невідомий режим пошуку."); return; }
             Console.WriteLine(found == 0 ? "Нічого не знайдено." : "Знайдено ігор: " + found);
@@ -633,6 +656,13 @@ namespace GameLibrary
             if (value == null) value = "";
             if (value.Length <= width) return value.PadRight(width);
             return value.Substring(0, width - 1) + "…";
+        }
+
+        static bool TextMatches(string value, string query, int mode)
+        {
+            value = Normalize(value);
+            if (mode == 2) return value.StartsWith(query, StringComparison.OrdinalIgnoreCase);
+            return value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
     }
 }
