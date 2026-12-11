@@ -52,6 +52,7 @@ namespace GameLibrary
             if (userCount == 0) CreateFirstAdmin();
             currentUser = Authenticate();
             if (currentUser == -1) return;
+            CheckLimits();
             bool running = true;
             while (running)
             {
@@ -1091,6 +1092,13 @@ namespace GameLibrary
         {
             string[] examples = { "Проста гра", "Гра; Додаток", "Студія \"Нова\"" };
             for (int i = 0; i < examples.Length; i++) Console.WriteLine(Escape(examples[i]));
+        }
+
+        static void CheckLimits()
+        {
+            if (count < 0 || count > Capacity) count = 0;
+            if (genreCount < 0 || genreCount > GenreCapacity) genreCount = 0;
+            if (userCount < 0 || userCount > UserCapacity) userCount = 0;
         }
     }
 }
