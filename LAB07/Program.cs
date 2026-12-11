@@ -144,7 +144,7 @@ namespace GameLibrary
         static void PrintRow(int i)
         {
             string genre = GenreName(genreIds[i]);
-            Console.WriteLine($"{ids[i],4} {titles[i],-24} {studios[i],-18} {genre,-16} {years[i],5} {prices[i],9:F2} {hours[i],9:F1} {ratings[i],7}");
+            Console.WriteLine($"{ids[i],4} {Fit(titles[i],24)} {Fit(studios[i],18)} {Fit(genre,16)} {years[i],5} {prices[i],9:F2} {hours[i],9:F1} {ratings[i],7}");
         }
         static void ShowGames()
         {
@@ -626,6 +626,13 @@ namespace GameLibrary
                 else if (c != ' ' && c != '-' && c != (char)39) return false;
             }
             return letters >= 2;
+        }
+
+        static string Fit(string value, int width)
+        {
+            if (value == null) value = "";
+            if (value.Length <= width) return value.PadRight(width);
+            return value.Substring(0, width - 1) + "…";
         }
     }
 }
