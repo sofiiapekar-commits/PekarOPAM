@@ -173,9 +173,10 @@ namespace GameLibrary
         {
             if (!RequireAdmin()) return;
             if (count >= Capacity) { Console.WriteLine("Сховище заповнене."); return; }
+            if (ActiveGenreCount() == 0) { Console.WriteLine("Немає активних жанрів."); return; }
             string name = ReadText("Назва гри: ");
             string studio = ReadText("Студія: ");
-            int genre = ReadInt("Код жанру (1–20): ", 1, 20);
+            int genre = SelectGenre();
             int year = ReadInt("Рік виходу: ", 1970, DateTime.Today.Year);
             double price = ReadDouble("Ціна у гривнях: ", 0, 100000);
             double played = ReadDouble("Награно годин: ", 0, 100000);
@@ -389,7 +390,14 @@ namespace GameLibrary
             PrintRow(i);
             titles[i] = ReadEditText("Назва", titles[i]);
             studios[i] = ReadEditText("Студія", studios[i]);
-            genreIds[i] = ReadEditInt("Жанр", genreIds[i], 1, 20);
+            Console.WriteLine("Поточний жанр: " + GenreName(genreIds[i]));
+            Console.WriteLine("Enter — залишити жанр без змін, або введіть код активного жанру.");
+            string newGenre = (Console.ReadLine() ?? "").Trim();
+            if (newGenre.Length > 0)
+            {
+                if (int.TryParse(newGenre, out int genre) && IsActiveGenre(genre)) genreIds[i] = genre;
+                else Console.WriteLine("Жанр не змінено: невідомий або вимкнений код.");
+            }
             years[i] = ReadEditInt("Рік", years[i], 1970, DateTime.Today.Year);
             prices[i] = ReadEditDouble("Ціна", prices[i], 0, 100000);
             hours[i] = ReadEditDouble("Години", hours[i], 0, 100000);
@@ -530,8 +538,30 @@ namespace GameLibrary
             if (!RequireAdmin()) return;
             PrintGenres();
             Console.WriteLine("1. Додати жанр");
+            Console.WriteLine("2. Вимкнути жанр");
             string choice = Console.ReadLine() ?? "";
             if (choice == "1") AddGenre();
+            else if (choice == "2")
+            {
+                int code = ReadInt("Код жанру: ", 1, int.MaxValue);
+                int index = FindGenre(code);
+                if (index < 0) Console.WriteLine("Такого жанру немає.");
+                else if (!genreActive[index]) Console.WriteLine("Жанр уже вимкнено.");
+                else { genreActive[index] = false; MarkDirty(); Console.WriteLine("Жанр вимкнено."); }
+            }
+        }
+
+        static int SelectGenre()
+        {
+            while (true)
+            {
+                Console.WriteLine("Активні жанри:");
+                for (int i = 0; i < genreCount; i++)
+                    if (genreActive[i]) Console.WriteLine(genreCodes[i] + " — " + genreNames[i]);
+                int code = ReadInt("Код жанру: ", 1, int.MaxValue);
+                if (IsActiveGenre(code)) return code;
+                Console.WriteLine("Невідомий або вимкнений жанр.");
+            }
         }
     }
 }
