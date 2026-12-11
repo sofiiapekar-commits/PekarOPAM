@@ -13,12 +13,7 @@ namespace GameLibrary
             bool running = true;
             while (running)
             {
-                Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
-                Console.WriteLine("1. Довідка");
-                Console.WriteLine("2. Таблиця вартості ігрового часу");
-                Console.WriteLine("3. Звіт за жанрами та днями");
-                Console.WriteLine("0. Вихід");
-                Console.Write("Вибір: ");
+                ShowMenu();
                 string choice = Console.ReadLine() ?? "";
                 switch (choice)
                 {
@@ -29,6 +24,16 @@ namespace GameLibrary
                     default: Console.WriteLine("Невідомий пункт."); Pause(); break;
                 }
             }
+        }
+
+        static void ShowMenu()
+        {
+            Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
+            Console.WriteLine("1. Довідка");
+            Console.WriteLine("2. Таблиця вартості ігрового часу");
+            Console.WriteLine("3. Звіт за жанрами та днями");
+            Console.WriteLine("0. Вихід");
+            Console.Write("Вибір: ");
         }
 
         static void ShowAbout()
