@@ -30,15 +30,29 @@ namespace GameLibrary
         static int genreCount = 0;
         static int nextGenreId = 1;
 
+        static int[] userIds = new int[UserCapacity];
+        static string[] logins = new string[UserCapacity];
+        static int[] passHashes = new int[UserCapacity];
+        static string[] fullNames = new string[UserCapacity];
+        static int[] userRoles = new int[UserCapacity];
+        static bool[] userActive = new bool[UserCapacity];
+        static int userCount = 0;
+        static int nextUserId = 1;
+        static int currentUser = -1;
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
             if (genreCount == 0) SeedGenres();
+            if (userCount == 0) CreateFirstAdmin();
+            currentUser = Authenticate();
+            if (currentUser == -1) return;
             bool running = true;
             while (running)
             {
                 Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
+                Console.WriteLine("Користувач: " + logins[currentUser]);
                 Console.WriteLine("1. Показати всі ігри");
                 Console.WriteLine("2. Додати гру");
                 Console.WriteLine("3. Знайти гру");
@@ -687,6 +701,107 @@ namespace GameLibrary
                 symbols++;
             }
             Console.WriteLine($"Символів: {symbols}, байтів UTF-8: {Encoding.UTF8.GetByteCount(text)}");
+        }
+
+        static int PasswordHash(string password)
+        {
+            int hash = 7;
+            for (int i = 0; i < password.Length; i++)
+                unchecked { hash = hash * 31 + (int)password[i]; }
+            return hash;
+        }
+        static string ReadPassword(string prompt)
+        {
+            Console.Write(prompt);
+            string value = "";
+            while (true)
+            {
+                ConsoleKeyInfo key = Console.ReadKey(true);
+                if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); return value; }
+                if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (value.Length > 0)
+                    {
+                        value = value.Substring(0, value.Length - 1);
+                        Console.Write("\b \b");
+                    }
+                    continue;
+                }
+                if (!char.IsControl(key.KeyChar) && value.Length < 40)
+                {
+                    value += key.KeyChar;
+                    Console.Write("*");
+                }
+            }
+        }
+        static void CreateFirstAdmin()
+        {
+            userIds[0] = nextUserId++;
+            logins[0] = "admin";
+            passHashes[0] = PasswordHash("admin123");
+            fullNames[0] = "Адміністратор";
+            userRoles[0] = 1;
+            userActive[0] = true;
+            userCount = 1;
+            MarkDirty();
+            Console.WriteLine("Перший вхід: логін admin, пароль admin123. Після входу змініть пароль.");
+        }
+        static int FindUser(string login)
+        {
+            for (int i = 0; i < userCount; i++)
+                if (string.Equals(logins[i], login, StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
+        static void RegisterUser()
+        {
+            if (userCount == UserCapacity) { Console.WriteLine("Місце для користувачів закінчилося."); return; }
+            string login;
+            while (true)
+            {
+                Console.Write("Новий логін (3–20 символів): ");
+                login = (Console.ReadLine() ?? "").Trim();
+                if (login.Length < 3 || login.Length > 20) { Console.WriteLine("Недопустима довжина."); continue; }
+                if (FindUser(login) >= 0) { Console.WriteLine("Такий логін уже існує."); continue; }
+                break;
+            }
+            string name = ReadText("Прізвище та ім'я: ");
+            string password;
+            while (true)
+            {
+                password = ReadPassword("Пароль (від 4 символів): ");
+                if (password.Length >= 4) break;
+                Console.WriteLine("Пароль закороткий.");
+            }
+            userIds[userCount] = nextUserId++;
+            logins[userCount] = login;
+            passHashes[userCount] = PasswordHash(password);
+            fullNames[userCount] = name;
+            userRoles[userCount] = 2;
+            userActive[userCount] = true;
+            userCount++;
+            MarkDirty();
+            Console.WriteLine("Реєстрацію завершено. Тепер увійдіть.");
+        }
+        static int Authenticate()
+        {
+            while (true)
+            {
+                Console.WriteLine("1. Увійти  2. Зареєструватися  0. Вихід");
+                string choice = Console.ReadLine() ?? "";
+                if (choice == "0") return -1;
+                if (choice == "2") { RegisterUser(); continue; }
+                if (choice != "1") { Console.WriteLine("Невідомий пункт."); continue; }
+                Console.Write("Логін: ");
+                string login = (Console.ReadLine() ?? "").Trim();
+                string password = ReadPassword("Пароль: ");
+                int index = FindUser(login);
+                if (index >= 0 && userActive[index] && passHashes[index] == PasswordHash(password))
+                {
+                    Console.WriteLine("Вхід виконано.");
+                    return index;
+                }
+                Console.WriteLine("Неправильний логін або пароль.");
+            }
         }
     }
 }
