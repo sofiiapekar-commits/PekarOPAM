@@ -24,6 +24,8 @@ namespace GameLibrary
                     case "3": ShowWeekTable(); Pause(); break;
                     case "4": if (count < values.Length) { double value = ReadDouble("Ціна гри: ", 0, 100000); AddValue(values, ref count, value); Console.WriteLine("Додано. Кількість: " + count); } else Console.WriteLine("Масив заповнений."); Pause(); break;
                     case "5": PrintValues(values, count); Pause(); break;
+                    case "6": FindMax(values, count, out double max, out int index); if (index < 0) Console.WriteLine("Немає значень."); else Console.WriteLine($"Максимум {max:F2} грн, номер {index + 1}"); Pause(); break;
+                    case "8": CompareParameters(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Невідомий пункт."); Pause(); break;
                 }
@@ -38,6 +40,8 @@ namespace GameLibrary
             Console.WriteLine("3. Звіт за жанрами та днями");
             Console.WriteLine("4. Додати ціну гри");
             Console.WriteLine("5. Показати ціни");
+            Console.WriteLine("6. Максимальна ціна");
+            Console.WriteLine("8. Дослід із параметрами");
             Console.WriteLine("0. Вихід");
             Console.Write("Вибір: ");
         }
@@ -135,6 +139,30 @@ namespace GameLibrary
         {
             if (count == 0) { Console.WriteLine("Значень немає."); return; }
             for (int i = 0; i < count; i++) Console.WriteLine($"{i + 1,4} {values[i],10:F2}");
+        }
+
+        static void FindMax(double[] values, int count, out double max, out int index)
+        {
+            max = 0;
+            index = -1;
+            if (count == 0) return;
+            max = values[0];
+            index = 0;
+            for (int i = 1; i < count; i++)
+                if (values[i] > max) { max = values[i]; index = i; }
+        }
+        static void ChangeNumber(int n) { n = 999; }
+        static void ChangeFirst(double[] values) { values[0] += 100; }
+        static void CompareParameters()
+        {
+            int number = 5;
+            double[] values = { 10, 20 };
+            Console.WriteLine("Число до: " + number);
+            ChangeNumber(number);
+            Console.WriteLine("Число після: " + number);
+            Console.WriteLine("Масив до: " + values[0]);
+            ChangeFirst(values);
+            Console.WriteLine("Масив після: " + values[0]);
         }
     }
 }
