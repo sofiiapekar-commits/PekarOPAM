@@ -40,6 +40,8 @@ namespace GameLibrary
         static int nextUserId = 1;
         static int currentUser = -1;
 
+        const string Separator = ";";
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -69,6 +71,7 @@ namespace GameLibrary
                 Console.WriteLine("15. Змінити пароль");
                 if (IsAdmin()) Console.WriteLine("7. Зберегти дані");
                 if (IsAdmin()) Console.WriteLine("8. Завантажити дані");
+                Console.WriteLine("9. Обмін CSV");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -88,6 +91,7 @@ namespace GameLibrary
                     case "15": ChangePassword(); Pause(); break;
                     case "7": SaveAll(); Pause(); break;
                     case "8": LoadAll(); Pause(); break;
+                    case "9": CsvMenu(); Pause(); break;
                     case "0": if (dirty && ReadYesNo("Є незбережені зміни. Зберегти? (так/ні): ")) SaveAllIfAvailable(); running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -972,6 +976,40 @@ namespace GameLibrary
             catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на читання файлів."); }
             catch (DirectoryNotFoundException) { Console.WriteLine("Папку з даними не знайдено."); }
             catch (IOException error) { Console.WriteLine("Помилка читання: " + error.Message); }
+        }
+
+        static string Escape(string value)
+        {
+            if (value == null) return "";
+            bool quote = value.Contains(Separator) || value.Contains("\"") || value.Contains("\n") || value.Contains("\r");
+            if (!quote) return value;
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        }
+        static void ExportCsv()
+        {
+            string[] lines = new string[count + 1];
+            lines[0] = "Код;Назва;Студія;Жанр;Рік;Ціна;Години;Оцінка";
+            for (int i = 0; i < count; i++)
+                lines[i + 1] = ids[i] + Separator + Escape(titles[i]) + Separator +
+                    Escape(studios[i]) + Separator + genreIds[i] + Separator + years[i] + Separator +
+                    prices[i].ToString("F2", CultureInfo.InvariantCulture) + Separator +
+                    hours[i].ToString("F1", CultureInfo.InvariantCulture) + Separator + ratings[i];
+            try
+            {
+                File.WriteAllLines(PathTo("games.csv"), lines, Encoding.UTF8);
+                Console.WriteLine("Експортовано ігор: " + count);
+                Console.WriteLine("Приклад значення з роздільником: " + Escape("Гра; Додаток"));
+                Console.WriteLine("Файл: " + PathTo("games.csv"));
+            }
+            catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на запис CSV."); }
+            catch (DirectoryNotFoundException) { Console.WriteLine("Папку для CSV не знайдено."); }
+            catch (IOException error) { Console.WriteLine("Не вдалося записати CSV: " + error.Message); }
+        }
+        static void CsvMenu()
+        {
+            Console.WriteLine("1. Експорт CSV");
+            string choice = Console.ReadLine() ?? "";
+            if (choice == "1") ExportCsv();
         }
     }
 }
