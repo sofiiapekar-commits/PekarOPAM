@@ -24,7 +24,7 @@ namespace GameLibrary
                 {
                     case "1": ShowAbout(); Pause(); break;
                     case "2": ShowCostTable(); Pause(); break;
-                    case "3": Console.WriteLine("Ще не готово."); Pause(); break;
+                    case "3": ShowWeekTable(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Невідомий пункт."); Pause(); break;
                 }
@@ -45,6 +45,36 @@ namespace GameLibrary
             Console.WriteLine($"{"Годин",10}{"Вартість",14}");
             for (double h = 1; h <= 8.001; h += 0.5)
                 Console.WriteLine($"{h,10:F1}{h * 12.5,14:F2}");
+        }
+
+        static void ShowWeekTable()
+        {
+            Console.Write("Кількість жанрів (1-8): ");
+            if (!int.TryParse(Console.ReadLine(), out int rows) || rows < 1 || rows > 8) { Console.WriteLine("Неправильна кількість."); return; }
+            Console.Write("Кількість днів (1-7): ");
+            if (!int.TryParse(Console.ReadLine(), out int columns) || columns < 1 || columns > 7) { Console.WriteLine("Неправильна кількість."); return; }
+            int[] totals = new int[columns];
+            int all = 0;
+            Console.Write($"{"Жанр",12}");
+            for (int day = 0; day < columns; day++) Console.Write($"{day + 1,7}");
+            Console.WriteLine($"{"Разом",9}");
+            for (int i = 0; i < rows; i++)
+            {
+                int rowSum = 0;
+                Console.Write($"{i + 1,12}");
+                for (int j = 0; j < columns; j++)
+                {
+                    int value = (i + 2) * (j + 1);
+                    Console.Write($"{value,7}");
+                    rowSum += value;
+                    totals[j] += value;
+                }
+                all += rowSum;
+                Console.WriteLine($"{rowSum,9}");
+            }
+            Console.Write($"{"Разом",12}");
+            for (int i = 0; i < columns; i++) Console.Write($"{totals[i],7}");
+            Console.WriteLine($"{all,9}");
         }
 
         static void Pause()
