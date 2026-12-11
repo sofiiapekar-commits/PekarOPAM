@@ -65,10 +65,8 @@ namespace GameLibrary
 
         static void ShowWeekTable()
         {
-            Console.Write("Кількість жанрів (1-8): ");
-            if (!int.TryParse(Console.ReadLine(), out int rows) || rows < 1 || rows > 8) { Console.WriteLine("Неправильна кількість."); return; }
-            Console.Write("Кількість днів (1-7): ");
-            if (!int.TryParse(Console.ReadLine(), out int columns) || columns < 1 || columns > 7) { Console.WriteLine("Неправильна кількість."); return; }
+            int rows = ReadInt("Кількість жанрів (1-8): ", 1, 8);
+            int columns = ReadInt("Кількість днів (1-7): ", 1, 7);
             int[] totals = new int[columns];
             int all = 0;
             Console.Write($"{"Жанр",12}");
