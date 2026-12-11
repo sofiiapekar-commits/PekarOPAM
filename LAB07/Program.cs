@@ -26,6 +26,7 @@ namespace GameLibrary
                     case "5": PrintValues(values, count); Pause(); break;
                     case "6": FindMax(values, count, out double max, out int index); if (index < 0) Console.WriteLine("Немає значень."); else Console.WriteLine($"Максимум {max:F2} грн, номер {index + 1}"); Pause(); break;
                     case "8": CompareParameters(); Pause(); break;
+                    case "7": int number = ReadInt("Номер для видалення: ", 1, 100); RemoveAt(values, ref count, number - 1); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Невідомий пункт."); Pause(); break;
                 }
@@ -42,6 +43,7 @@ namespace GameLibrary
             Console.WriteLine("5. Показати ціни");
             Console.WriteLine("6. Максимальна ціна");
             Console.WriteLine("8. Дослід із параметрами");
+            Console.WriteLine("7. Видалити ціну");
             Console.WriteLine("0. Вихід");
             Console.Write("Вибір: ");
         }
@@ -163,6 +165,14 @@ namespace GameLibrary
             Console.WriteLine("Масив до: " + values[0]);
             ChangeFirst(values);
             Console.WriteLine("Масив після: " + values[0]);
+        }
+
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 0 || index >= count) { Console.WriteLine("Такого номера немає."); return; }
+            for (int i = index; i < count - 1; i++) values[i] = values[i + 1];
+            count--;
+            Console.WriteLine("Значення видалено.");
         }
     }
 }
