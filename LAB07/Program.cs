@@ -1008,8 +1008,81 @@ namespace GameLibrary
         static void CsvMenu()
         {
             Console.WriteLine("1. Експорт CSV");
+            Console.WriteLine("2. Імпорт CSV");
             string choice = Console.ReadLine() ?? "";
             if (choice == "1") ExportCsv();
+            else if (choice == "2") ImportCsv();
+        }
+
+        static string[] SplitCsv(string line)
+        {
+            string[] result = new string[8];
+            int field = 0;
+            bool quoted = false;
+            string value = "";
+            for (int i = 0; i < line.Length; i++)
+            {
+                char c = line[i];
+                if (c == '\"')
+                {
+                    if (quoted && i + 1 < line.Length && line[i + 1] == '\"') { value += '\"'; i++; }
+                    else quoted = !quoted;
+                }
+                else if (c == ';' && !quoted)
+                {
+                    if (field >= 7) return null;
+                    result[field++] = value;
+                    value = "";
+                }
+                else value += c;
+            }
+            if (quoted || field != 7) return null;
+            result[7] = value;
+            return result;
+        }
+        static void ImportCsv()
+        {
+            if (!RequireAdmin()) return;
+            Console.WriteLine("1. Додати до наявних; 2. Замінити сховище");
+            int mode = ReadInt("Режим: ", 1, 2);
+            Console.Write("Шлях CSV (Enter — games.csv): ");
+            string path = (Console.ReadLine() ?? "").Trim();
+            if (path.Length == 0) path = PathTo("games.csv");
+            try
+            {
+                if (!File.Exists(path)) { Console.WriteLine("CSV-файл не знайдено."); return; }
+                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+                if (mode == 2) { count = 0; nextId = 1; }
+                int read = 0, accepted = 0, rejected = 0;
+                for (int line = 0; line < lines.Length; line++)
+                {
+                    if (lines[line].Trim().Length == 0) continue;
+                    string[] v = SplitCsv(lines[line]);
+                    if (line == 0 && (v == null || !int.TryParse(v[0], out int headerId))) continue;
+                    read++;
+                    if (v == null) { Console.WriteLine($"Рядок {line + 1}: неправильна кількість полів або лапки."); rejected++; continue; }
+                    if (!int.TryParse(v[0], out int id) || id < 1 ||
+                        v[1].Trim().Length < 2 || v[2].Trim().Length < 2 ||
+                        !int.TryParse(v[3], out int genre) || genre < 1 ||
+                        !int.TryParse(v[4], out int year) || year < 1970 || year > DateTime.Today.Year ||
+                        !double.TryParse(v[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double price) ||
+                        !double.TryParse(v[6], NumberStyles.Float, CultureInfo.InvariantCulture, out double played) ||
+                        !int.TryParse(v[7], out int rating) || rating < 1 || rating > 10 ||
+                        price < 0 || played < 0 || double.IsNaN(price) || double.IsInfinity(price) ||
+                        double.IsNaN(played) || double.IsInfinity(played))
+                    { Console.WriteLine($"Рядок {line + 1}: некоректні поля."); rejected++; continue; }
+                    if (count >= Capacity) { Console.WriteLine($"Рядок {line + 1}: сховище заповнене."); rejected++; continue; }
+                    if (FindIndexById(id) >= 0) { Console.WriteLine($"Рядок {line + 1}: код уже існує."); rejected++; continue; }
+                    AddRaw(id, v[1], v[2], genre, year, price, played, rating);
+                    accepted++;
+                }
+                Console.WriteLine($"Прочитано: {read}, прийнято: {accepted}, відхилено: {rejected}.");
+                MarkDirty();
+            }
+            catch (FileNotFoundException) { Console.WriteLine("CSV-файл не знайдено."); }
+            catch (DirectoryNotFoundException) { Console.WriteLine("Папку файлу не знайдено."); }
+            catch (UnauthorizedAccessException) { Console.WriteLine("Немає доступу до CSV."); }
+            catch (IOException error) { Console.WriteLine("Помилка читання CSV: " + error.Message); }
         }
     }
 }
