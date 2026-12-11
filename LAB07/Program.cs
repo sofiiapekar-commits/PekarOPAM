@@ -52,18 +52,19 @@ namespace GameLibrary
             while (running)
             {
                 Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
-                Console.WriteLine("Користувач: " + logins[currentUser]);
+                Console.WriteLine("Користувач: " + logins[currentUser] + (IsAdmin() ? " (адміністратор)" : " (користувач)"));
                 Console.WriteLine("1. Показати всі ігри");
-                Console.WriteLine("2. Додати гру");
+                if (IsAdmin()) Console.WriteLine("2. Додати гру");
                 Console.WriteLine("3. Знайти гру");
-                Console.WriteLine("4. Змінити гру");
-                Console.WriteLine("5. Видалити гру");
+                if (IsAdmin()) Console.WriteLine("4. Змінити гру");
+                if (IsAdmin()) Console.WriteLine("5. Видалити гру");
                 Console.WriteLine("6. Підсумки");
                 Console.WriteLine("10. Зведена таблиця за жанрами");
-                Console.WriteLine("11. Довідник жанрів");
-                Console.WriteLine("12. Додати приклади ігор");
+                if (IsAdmin()) Console.WriteLine("11. Довідник жанрів");
+                if (IsAdmin()) Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("14. Коди символів і UTF-8");
+                Console.WriteLine("15. Змінити пароль");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -80,6 +81,7 @@ namespace GameLibrary
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "14": ShowUnicode(); Pause(); break;
+                    case "15": ChangePassword(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -141,7 +143,9 @@ namespace GameLibrary
         }
         static bool RequireAdmin()
         {
-            return true;
+            if (IsAdmin()) return true;
+            Console.WriteLine("Дію дозволено лише адміністратору.");
+            return false;
         }
         static void MarkDirty()
         {
@@ -802,6 +806,28 @@ namespace GameLibrary
                 }
                 Console.WriteLine("Неправильний логін або пароль.");
             }
+        }
+
+        static bool IsAdmin()
+        {
+            return currentUser >= 0 && currentUser < userCount && userRoles[currentUser] == 1;
+        }
+        static void ChangePassword()
+        {
+            if (currentUser < 0) return;
+            string oldPassword = ReadPassword("Поточний пароль: ");
+            if (passHashes[currentUser] != PasswordHash(oldPassword))
+            {
+                Console.WriteLine("Неправильний пароль.");
+                return;
+            }
+            string newPassword = ReadPassword("Новий пароль: ");
+            if (newPassword.Length < 4) { Console.WriteLine("Пароль занадто короткий."); return; }
+            string repeat = ReadPassword("Повторіть пароль: ");
+            if (newPassword != repeat) { Console.WriteLine("Паролі не збігаються."); return; }
+            passHashes[currentUser] = PasswordHash(newPassword);
+            MarkDirty();
+            Console.WriteLine("Пароль змінено.");
         }
     }
 }
