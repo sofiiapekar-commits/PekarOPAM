@@ -74,6 +74,7 @@ namespace GameLibrary
                 if (IsAdmin()) Console.WriteLine("8. Завантажити дані");
                 Console.WriteLine("9. Обмін CSV");
                 Console.WriteLine("16. Самоперевірка сховища");
+                Console.WriteLine("17. План тестування");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -95,6 +96,7 @@ namespace GameLibrary
                     case "8": LoadAll(); Pause(); break;
                     case "9": CsvMenu(); Pause(); break;
                     case "16": SelfCheck(); Pause(); break;
+                    case "17": ShowTestPlan(); Pause(); break;
                     case "0": if (dirty && ReadYesNo("Є незбережені зміни. Зберегти? (так/ні): ")) SaveAllIfAvailable(); running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -1118,6 +1120,29 @@ namespace GameLibrary
                     if (ids[i] == ids[j]) { Console.WriteLine("Повторний код гри: " + ids[i]); errors++; }
             }
             Console.WriteLine($"Перевірено записів: {count}, помилок: {errors}.");
+        }
+
+        static void ShowTestPlan()
+        {
+            string[] steps = {
+                "1. Порожнє сховище та відсутні файли",
+                "2. Реєстрація, вхід, неправильний пароль",
+                "3. Створити й вимкнути жанр",
+                "4. Додати сім ігор із різними даними",
+                "5. Пошук із різним регістром і невідомим текстом",
+                "6. Пошук у діапазоні та з перевернутими межами",
+                "7. Редагувати назву, залишити інші поля через Enter",
+                "8. Видалити перший, останній і єдиний записи",
+                "9. Перевірити суму цін і годин за жанрами",
+                "10. Переглянути зведену таблицю у двох режимах",
+                "11. Зберегти дані й перезапустити програму",
+                "12. Експортувати CSV і відкрити у табличній програмі",
+                "13. Імпортувати CSV з пошкодженими рядками",
+                "14. Перевірити сховище при Capacity = 3",
+                "15. Поставити точку зупину і переглянути Locals"
+            };
+            for (int i = 0; i < steps.Length; i++) Console.WriteLine(steps[i]);
+            Console.WriteLine("Занотуйте фактичні результати перевірок для звіту.");
         }
     }
 }
