@@ -37,6 +37,7 @@ namespace GameLibrary
                 Console.WriteLine("3. Знайти гру");
                 Console.WriteLine("4. Змінити гру");
                 Console.WriteLine("5. Видалити гру");
+                Console.WriteLine("6. Підсумки");
                 Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("0. Вихід");
@@ -49,6 +50,7 @@ namespace GameLibrary
                     case "3": SearchGames(); Pause(); break;
                     case "4": EditGame(); Pause(); break;
                     case "5": DeleteGame(); Pause(); break;
+                    case "6": ShowStatistics(); Pause(); break;
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
@@ -408,6 +410,56 @@ namespace GameLibrary
             count--;
             MarkDirty();
             Console.WriteLine("Видалено гру №" + id + ". Залишилося: " + count);
+        }
+
+        static void CalculateStatistics(out int amount, out double spent, out double played,
+            out double lowest, out int lowestId, out double highest, out int highestId, out double average)
+        {
+            amount = count;
+            spent = 0;
+            played = 0;
+            lowest = 0;
+            highest = 0;
+            lowestId = -1;
+            highestId = -1;
+            average = 0;
+            if (count == 0) return;
+            lowest = prices[0];
+            highest = prices[0];
+            lowestId = ids[0];
+            highestId = ids[0];
+            for (int i = 0; i < count; i++)
+            {
+                spent += prices[i];
+                played += hours[i];
+                if (prices[i] < lowest) { lowest = prices[i]; lowestId = ids[i]; }
+                if (prices[i] > highest) { highest = prices[i]; highestId = ids[i]; }
+            }
+            average = spent / count;
+        }
+        static void ShowStatistics()
+        {
+            if (count == 0) { Console.WriteLine("Записів немає, підсумки не обчислюються."); return; }
+            CalculateStatistics(out int amount, out double spent, out double played,
+                out double min, out int minId, out double max, out int maxId, out double average);
+            Console.WriteLine("Кількість ігор: " + amount);
+            Console.WriteLine($"Витрачено: {spent:F2} грн. Награно: {played:F1} год.");
+            Console.WriteLine($"Найменша ціна: {min:F2} грн, код {minId}");
+            Console.WriteLine($"Найбільша ціна: {max:F2} грн, код {maxId}");
+            Console.WriteLine($"Середня ціна: {average:F2} грн");
+            Console.WriteLine("За жанрами:");
+            bool[] shown = new bool[GenreCapacity + 1];
+            for (int i = 0; i < count; i++)
+            {
+                int genre = genreIds[i];
+                if (genre < 1 || genre > GenreCapacity || shown[genre]) continue;
+                shown[genre] = true;
+                double genreSpent = 0;
+                double genreHours = 0;
+                for (int j = 0; j < count; j++)
+                    if (genreIds[j] == genre) { genreSpent += prices[j]; genreHours += hours[j]; }
+                Console.WriteLine($"Жанр {genre}: {genreSpent:F2} грн, {genreHours:F1} год");
+            }
         }
     }
 }
