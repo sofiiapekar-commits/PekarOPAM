@@ -35,6 +35,8 @@ namespace GameLibrary
                 Console.WriteLine("1. Показати всі ігри");
                 Console.WriteLine("2. Додати гру");
                 Console.WriteLine("3. Знайти гру");
+                Console.WriteLine("4. Змінити гру");
+                Console.WriteLine("5. Видалити гру");
                 Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("0. Вихід");
@@ -45,6 +47,8 @@ namespace GameLibrary
                     case "1": ShowGames(); Pause(); break;
                     case "2": AddGame(); Pause(); break;
                     case "3": SearchGames(); Pause(); break;
+                    case "4": EditGame(); Pause(); break;
+                    case "5": DeleteGame(); Pause(); break;
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
@@ -327,6 +331,83 @@ namespace GameLibrary
             }
             else { Console.WriteLine("Невідомий режим пошуку."); return; }
             Console.WriteLine(found == 0 ? "Нічого не знайдено." : "Знайдено ігор: " + found);
+        }
+
+        static string ReadEditText(string prompt, string current)
+        {
+            while (true)
+            {
+                Console.Write(prompt + " [" + current + "]: ");
+                string input = (Console.ReadLine() ?? "").Trim();
+                if (input.Length == 0) return current;
+                if (input.Length >= 2 && input.Length <= 70) return input;
+                Console.WriteLine("Некоректний текст.");
+            }
+        }
+        static int ReadEditInt(string title, int current, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write($"{title} [{current}]: ");
+                string input = (Console.ReadLine() ?? "").Trim();
+                if (input.Length == 0) return current;
+                if (int.TryParse(input, out int value) && value >= min && value <= max) return value;
+                Console.WriteLine("Значення поза межами.");
+            }
+        }
+        static double ReadEditDouble(string title, double current, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write($"{title} [{current:F2}]: ");
+                string input = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+                if (input.Length == 0) return current;
+                if (double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                    && !double.IsInfinity(value) && !double.IsNaN(value) && value >= min && value <= max) return value;
+                Console.WriteLine("Значення поза межами.");
+            }
+        }
+        static void EditGame()
+        {
+            if (!RequireAdmin()) return;
+            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
+            int id = ReadInt("Код гри: ", 1, int.MaxValue);
+            int i = FindIndexById(id);
+            if (i < 0) { Console.WriteLine("Гру не знайдено."); return; }
+            PrintHeader();
+            PrintRow(i);
+            titles[i] = ReadEditText("Назва", titles[i]);
+            studios[i] = ReadEditText("Студія", studios[i]);
+            genreIds[i] = ReadEditInt("Жанр", genreIds[i], 1, 20);
+            years[i] = ReadEditInt("Рік", years[i], 1970, DateTime.Today.Year);
+            prices[i] = ReadEditDouble("Ціна", prices[i], 0, 100000);
+            hours[i] = ReadEditDouble("Години", hours[i], 0, 100000);
+            ratings[i] = ReadEditInt("Оцінка", ratings[i], 1, 10);
+            MarkDirty();
+            Console.WriteLine("Запис оновлено.");
+        }
+        static void DeleteGame()
+        {
+            if (!RequireAdmin()) return;
+            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
+            int id = ReadInt("Код для видалення: ", 1, int.MaxValue);
+            int index = FindIndexById(id);
+            if (index < 0) { Console.WriteLine("Гру не знайдено."); return; }
+            if (!ReadYesNo("Видалити гру " + titles[index] + " (так/ні): ")) { Console.WriteLine("Скасовано."); return; }
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1];
+                titles[i] = titles[i + 1];
+                studios[i] = studios[i + 1];
+                genreIds[i] = genreIds[i + 1];
+                years[i] = years[i + 1];
+                prices[i] = prices[i + 1];
+                hours[i] = hours[i + 1];
+                ratings[i] = ratings[i + 1];
+            }
+            count--;
+            MarkDirty();
+            Console.WriteLine("Видалено гру №" + id + ". Залишилося: " + count);
         }
     }
 }
