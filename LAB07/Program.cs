@@ -45,6 +45,7 @@ namespace GameLibrary
                 Console.WriteLine("4. Змінити гру");
                 Console.WriteLine("5. Видалити гру");
                 Console.WriteLine("6. Підсумки");
+                Console.WriteLine("10. Зведена таблиця за жанрами");
                 Console.WriteLine("11. Довідник жанрів");
                 Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
@@ -59,6 +60,7 @@ namespace GameLibrary
                     case "4": EditGame(); Pause(); break;
                     case "5": DeleteGame(); Pause(); break;
                     case "6": ShowStatistics(); Pause(); break;
+                    case "10": ShowPivotMenu(); Pause(); break;
                     case "11": GenreMenu(); Pause(); break;
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
@@ -562,6 +564,47 @@ namespace GameLibrary
                 if (IsActiveGenre(code)) return code;
                 Console.WriteLine("Невідомий або вимкнений жанр.");
             }
+        }
+
+        static void ShowPivotMenu()
+        {
+            Console.WriteLine("1. Кількість ігор; 2. Сума витрат");
+            int mode = ReadInt("Режим: ", 1, 2);
+            PrintPivot(mode);
+        }
+        static void PrintPivot(int mode)
+        {
+            double[,] grid = new double[GenreCapacity, 5];
+            for (int i = 0; i < count; i++)
+            {
+                int genre = FindGenre(genreIds[i]);
+                int col = (ratings[i] - 1) / 2;
+                if (genre >= 0 && col >= 0 && col < 5)
+                    grid[genre, col] += mode == 1 ? 1 : prices[i];
+            }
+            double[] colTotals = new double[5];
+            double all = 0;
+            Console.Write($"{"Жанр",-20}");
+            for (int j = 0; j < 5; j++) Console.Write($"{(j * 2 + 1) + "-" + (j * 2 + 2),10}");
+            Console.WriteLine($"{"Разом",12}");
+            for (int i = 0; i < genreCount; i++)
+            {
+                double rowTotal = 0;
+                Console.Write($"{genreNames[i],-20}");
+                for (int j = 0; j < 5; j++)
+                {
+                    Console.Write($"{grid[i, j],10:F0}");
+                    rowTotal += grid[i, j];
+                    colTotals[j] += grid[i, j];
+                }
+                all += rowTotal;
+                Console.WriteLine($"{rowTotal,12:F2}");
+            }
+            Console.Write($"{"Разом",-20}");
+            double check = 0;
+            for (int j = 0; j < 5; j++) { Console.Write($"{colTotals[j],10:F0}"); check += colTotals[j]; }
+            Console.WriteLine($"{all,12:F2}");
+            Console.WriteLine($"Перевірка: підсумок рядків {all:F2}, стовпців {check:F2}.");
         }
     }
 }
