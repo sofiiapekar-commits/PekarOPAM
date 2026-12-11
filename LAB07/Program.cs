@@ -118,8 +118,8 @@ namespace GameLibrary
             {
                 Console.Write(prompt);
                 string value = (Console.ReadLine() ?? "").Trim();
-
-                if (value.Length >= 2 && value.Length <= 70) return value;
+                value = Normalize(value);
+                if (value.Length >= 2 && value.Length <= 70 && ValidName(value)) return value;
                 Console.WriteLine("Назва повинна містити 2–70 символів. Використовуйте літери, пробіл, дефіс або апостроф.");
             }
         }
@@ -328,10 +328,11 @@ namespace GameLibrary
             if (choice == "1")
             {
                 string query = ReadText("Частина назви: ");
+                query = Normalize(query);
 
                 for (int i = 0; i < count; i++)
                 {
-                    bool match = titles[i].Contains(query);
+                    bool match = titles[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
                     if (match) { if (found == 0) PrintHeader(); PrintRow(i); found++; }
                 }
             }
@@ -354,7 +355,8 @@ namespace GameLibrary
                 Console.Write(prompt + " [" + current + "]: ");
                 string input = (Console.ReadLine() ?? "").Trim();
                 if (input.Length == 0) return current;
-                if (input.Length >= 2 && input.Length <= 70) return input;
+                input = Normalize(input);
+                if (input.Length >= 2 && input.Length <= 70 && ValidName(input)) return input;
                 Console.WriteLine("Некоректний текст.");
             }
         }
@@ -605,6 +607,25 @@ namespace GameLibrary
             for (int j = 0; j < 5; j++) { Console.Write($"{colTotals[j],10:F0}"); check += colTotals[j]; }
             Console.WriteLine($"{all,12:F2}");
             Console.WriteLine($"Перевірка: підсумок рядків {all:F2}, стовпців {check:F2}.");
+        }
+
+        static string Normalize(string input)
+        {
+            if (input == null) return "";
+            string result = input.Trim();
+            while (result.Contains("  ")) result = result.Replace("  ", " ");
+            return result;
+        }
+        static bool ValidName(string value)
+        {
+            int letters = 0;
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (char.IsLetter(c)) letters++;
+                else if (c != ' ' && c != '-' && c != (char)39) return false;
+            }
+            return letters >= 2;
         }
     }
 }
