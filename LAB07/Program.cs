@@ -44,6 +44,8 @@ namespace GameLibrary
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
+            Console.WriteLine("Каталог файлів: " + AppContext.BaseDirectory);
+            LoadAll(true);
             if (genreCount == 0) SeedGenres();
             if (userCount == 0) CreateFirstAdmin();
             currentUser = Authenticate();
@@ -66,6 +68,7 @@ namespace GameLibrary
                 Console.WriteLine("14. Коди символів і UTF-8");
                 Console.WriteLine("15. Змінити пароль");
                 if (IsAdmin()) Console.WriteLine("7. Зберегти дані");
+                if (IsAdmin()) Console.WriteLine("8. Завантажити дані");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -84,6 +87,7 @@ namespace GameLibrary
                     case "14": ShowUnicode(); Pause(); break;
                     case "15": ChangePassword(); Pause(); break;
                     case "7": SaveAll(); Pause(); break;
+                    case "8": LoadAll(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -786,6 +790,9 @@ namespace GameLibrary
             userActive[userCount] = true;
             userCount++;
             MarkDirty();
+            try { SaveUsers(); }
+            catch (IOException error) { Console.WriteLine("Не вдалося записати користувача: " + error.Message); }
+            catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на збереження користувача."); }
             Console.WriteLine("Реєстрацію завершено. Тепер увійдіть.");
         }
         static int Authenticate()
@@ -849,12 +856,122 @@ namespace GameLibrary
             File.WriteAllLines(PathTo("games.txt"), lines, Encoding.UTF8);
         }
 
+        static void SaveGenres()
+        {
+            string[] lines = new string[genreCount];
+            for (int i = 0; i < genreCount; i++)
+                lines[i] = genreCodes[i] + "|" + genreNames[i] + "|" + genreActive[i];
+            File.WriteAllLines(PathTo("genres.txt"), lines, Encoding.UTF8);
+        }
+        static void SaveUsers()
+        {
+            string[] lines = new string[userCount];
+            for (int i = 0; i < userCount; i++)
+                lines[i] = userIds[i] + "|" + logins[i] + "|" + passHashes[i] + "|" +
+                    fullNames[i] + "|" + userRoles[i] + "|" + userActive[i];
+            File.WriteAllLines(PathTo("users.txt"), lines, Encoding.UTF8);
+        }
+        static void LoadGenres()
+        {
+            if (!File.Exists(PathTo("genres.txt"))) { Console.WriteLine("genres.txt не знайдено."); return; }
+            string[] lines = File.ReadAllLines(PathTo("genres.txt"), Encoding.UTF8);
+            genreCount = 0;
+            nextGenreId = 1;
+            for (int i = 0; i < lines.Length && genreCount < GenreCapacity; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                string[] parts = lines[i].Split('|');
+                if (parts.Length != 3 || !int.TryParse(parts[0], out int code) || code < 1 ||
+                    parts[1].Trim().Length == 0 || !bool.TryParse(parts[2], out bool active)) continue;
+                genreCodes[genreCount] = code;
+                genreNames[genreCount] = parts[1];
+                genreActive[genreCount] = active;
+                genreCount++;
+                if (code >= nextGenreId) nextGenreId = code + 1;
+            }
+        }
+        static void LoadUsers()
+        {
+            if (!File.Exists(PathTo("users.txt"))) { Console.WriteLine("users.txt не знайдено."); return; }
+            string[] lines = File.ReadAllLines(PathTo("users.txt"), Encoding.UTF8);
+            userCount = 0;
+            nextUserId = 1;
+            for (int i = 0; i < lines.Length && userCount < UserCapacity; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                string[] v = lines[i].Split('|');
+                if (v.Length != 6 || !int.TryParse(v[0], out int code) || code < 1 ||
+                    !int.TryParse(v[2], out int hash) || !int.TryParse(v[4], out int role) ||
+                    (role != 1 && role != 2) || !bool.TryParse(v[5], out bool active) ||
+                    v[1].Length == 0 || v[3].Length == 0) continue;
+                userIds[userCount] = code;
+                logins[userCount] = v[1];
+                passHashes[userCount] = hash;
+                fullNames[userCount] = v[3];
+                userRoles[userCount] = role;
+                userActive[userCount] = active;
+                userCount++;
+                if (code >= nextUserId) nextUserId = code + 1;
+            }
+        }
+        static void LoadGames()
+        {
+            if (!File.Exists(PathTo("games.txt"))) { Console.WriteLine("games.txt не знайдено."); return; }
+            string[] lines = File.ReadAllLines(PathTo("games.txt"), Encoding.UTF8);
+            count = 0;
+            nextId = 1;
+            int rejected = 0;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Trim().Length == 0) continue;
+                if (count >= Capacity) { rejected++; continue; }
+                string[] v = lines[i].Split('|');
+                if (v.Length != 8 || !int.TryParse(v[0], out int code) || code < 1 ||
+                    v[1].Length == 0 || v[2].Length == 0 ||
+                    !int.TryParse(v[3], out int genre) || genre < 1 ||
+                    !int.TryParse(v[4], out int year) || year < 1970 || year > DateTime.Today.Year ||
+                    !double.TryParse(v[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double price) ||
+                    !double.TryParse(v[6], NumberStyles.Float, CultureInfo.InvariantCulture, out double played) ||
+                    !int.TryParse(v[7], out int rating) || rating < 1 || rating > 10 ||
+                    price < 0 || played < 0 || double.IsInfinity(price) || double.IsNaN(price) ||
+                    double.IsInfinity(played) || double.IsNaN(played)) { rejected++; continue; }
+                bool duplicate = false;
+                for (int j = 0; j < count; j++) if (ids[j] == code) duplicate = true;
+                if (duplicate) { rejected++; continue; }
+                AddRaw(code, v[1], v[2], genre, year, price, played, rating);
+            }
+            Console.WriteLine($"Завантажено ігор: {count}. Відхилено рядків: {rejected}.");
+        }
+
         static void SaveAll()
         {
             if (!RequireAdmin()) return;
-            try { SaveGames(); dirty = false; Console.WriteLine("Ігри збережено у games.txt"); }
-            catch (IOException error) { Console.WriteLine("Помилка збереження: " + error.Message); }
+            try
+            {
+                SaveGenres();
+                SaveGames();
+                SaveUsers();
+                dirty = false;
+                Console.WriteLine("Три сховища успішно збережено.");
+            }
             catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на запис."); }
+            catch (DirectoryNotFoundException) { Console.WriteLine("Папку не знайдено."); }
+            catch (IOException error) { Console.WriteLine("Помилка збереження: " + error.Message); }
+        }
+
+        static void LoadAll(bool startup = false)
+        {
+            if (!startup && !RequireAdmin()) return;
+            try
+            {
+                LoadGenres();
+                LoadUsers();
+                LoadGames();
+                dirty = false;
+            }
+            catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на читання файлів."); }
+            catch (DirectoryNotFoundException) { Console.WriteLine("Папку з даними не знайдено."); }
+            catch (IOException error) { Console.WriteLine("Помилка читання: " + error.Message); }
         }
     }
 }
