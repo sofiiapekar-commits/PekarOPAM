@@ -24,10 +24,17 @@ namespace GameLibrary
         static int oldCount = 0;
         static bool dirty = false;
 
+        static int[] genreCodes = new int[GenreCapacity];
+        static string[] genreNames = new string[GenreCapacity];
+        static bool[] genreActive = new bool[GenreCapacity];
+        static int genreCount = 0;
+        static int nextGenreId = 1;
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
+            if (genreCount == 0) SeedGenres();
             bool running = true;
             while (running)
             {
@@ -38,6 +45,7 @@ namespace GameLibrary
                 Console.WriteLine("4. Змінити гру");
                 Console.WriteLine("5. Видалити гру");
                 Console.WriteLine("6. Підсумки");
+                Console.WriteLine("11. Довідник жанрів");
                 Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("0. Вихід");
@@ -51,6 +59,7 @@ namespace GameLibrary
                     case "4": EditGame(); Pause(); break;
                     case "5": DeleteGame(); Pause(); break;
                     case "6": ShowStatistics(); Pause(); break;
+                    case "11": GenreMenu(); Pause(); break;
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
@@ -132,7 +141,7 @@ namespace GameLibrary
         }
         static void PrintRow(int i)
         {
-            string genre = genreIds[i].ToString();
+            string genre = GenreName(genreIds[i]);
             Console.WriteLine($"{ids[i],4} {titles[i],-24} {studios[i],-18} {genre,-16} {years[i],5} {prices[i],9:F2} {hours[i],9:F1} {ratings[i],7}");
         }
         static void ShowGames()
@@ -458,8 +467,71 @@ namespace GameLibrary
                 double genreHours = 0;
                 for (int j = 0; j < count; j++)
                     if (genreIds[j] == genre) { genreSpent += prices[j]; genreHours += hours[j]; }
-                Console.WriteLine($"Жанр {genre}: {genreSpent:F2} грн, {genreHours:F1} год");
+                Console.WriteLine($"{GenreName(genre)}: {genreSpent:F2} грн, {genreHours:F1} год");
             }
+        }
+
+        static void SeedGenres()
+        {
+            string[] defaults = { "Пригоди", "Стратегії", "Головоломки", "Рольові", "Симулятори" };
+            for (int i = 0; i < defaults.Length && genreCount < GenreCapacity; i++)
+            {
+                genreCodes[genreCount] = nextGenreId++;
+                genreNames[genreCount] = defaults[i];
+                genreActive[genreCount] = true;
+                genreCount++;
+            }
+        }
+        static int FindGenre(int code)
+        {
+            for (int i = 0; i < genreCount; i++) if (genreCodes[i] == code) return i;
+            return -1;
+        }
+        static string GenreName(int code)
+        {
+            int i = FindGenre(code);
+            return i < 0 ? "(невідомий)" : genreNames[i];
+        }
+        static bool IsActiveGenre(int code)
+        {
+            int i = FindGenre(code);
+            return i >= 0 && genreActive[i];
+        }
+        static int ActiveGenreCount()
+        {
+            int total = 0;
+            for (int i = 0; i < genreCount; i++) if (genreActive[i]) total++;
+            return total;
+        }
+        static void PrintGenres()
+        {
+            if (genreCount == 0) { Console.WriteLine("Довідник порожній."); return; }
+            Console.WriteLine($"{"Код",5} {"Жанр",-22} {"Активний",10}");
+            for (int i = 0; i < genreCount; i++)
+                Console.WriteLine($"{genreCodes[i],5} {genreNames[i],-22} {(genreActive[i] ? "так" : "ні"),10}");
+        }
+        static void AddGenre()
+        {
+            if (!RequireAdmin()) return;
+            if (genreCount == GenreCapacity) { Console.WriteLine("Довідник заповнено."); return; }
+            string name = ReadText("Назва жанру: ");
+            for (int i = 0; i < genreCount; i++)
+                if (string.Equals(genreNames[i], name, StringComparison.OrdinalIgnoreCase))
+                { Console.WriteLine("Такий жанр уже існує."); return; }
+            genreCodes[genreCount] = nextGenreId++;
+            genreNames[genreCount] = name;
+            genreActive[genreCount] = true;
+            genreCount++;
+            MarkDirty();
+            Console.WriteLine("Жанр додано.");
+        }
+        static void GenreMenu()
+        {
+            if (!RequireAdmin()) return;
+            PrintGenres();
+            Console.WriteLine("1. Додати жанр");
+            string choice = Console.ReadLine() ?? "";
+            if (choice == "1") AddGenre();
         }
     }
 }
