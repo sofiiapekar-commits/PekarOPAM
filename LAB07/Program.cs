@@ -65,6 +65,7 @@ namespace GameLibrary
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("14. Коди символів і UTF-8");
                 Console.WriteLine("15. Змінити пароль");
+                if (IsAdmin()) Console.WriteLine("7. Зберегти дані");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -82,6 +83,7 @@ namespace GameLibrary
                     case "13": OldMenu(); Pause(); break;
                     case "14": ShowUnicode(); Pause(); break;
                     case "15": ChangePassword(); Pause(); break;
+                    case "7": SaveAll(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -97,7 +99,7 @@ namespace GameLibrary
         }
         static void SaveAllIfAvailable()
         {
-            Console.WriteLine("Збереження буде в лабораторній №15.");
+            SaveAll();
         }
         static bool ReadYesNo(string prompt)
         {
@@ -828,6 +830,31 @@ namespace GameLibrary
             passHashes[currentUser] = PasswordHash(newPassword);
             MarkDirty();
             Console.WriteLine("Пароль змінено.");
+        }
+
+        static string PathTo(string name)
+        {
+            return Path.Combine(AppContext.BaseDirectory, name);
+        }
+        static string GameToLine(int i)
+        {
+            return ids[i] + "|" + titles[i] + "|" + studios[i] + "|" + genreIds[i] + "|" +
+                years[i] + "|" + prices[i].ToString(CultureInfo.InvariantCulture) + "|" +
+                hours[i].ToString(CultureInfo.InvariantCulture) + "|" + ratings[i];
+        }
+        static void SaveGames()
+        {
+            string[] lines = new string[count];
+            for (int i = 0; i < count; i++) lines[i] = GameToLine(i);
+            File.WriteAllLines(PathTo("games.txt"), lines, Encoding.UTF8);
+        }
+
+        static void SaveAll()
+        {
+            if (!RequireAdmin()) return;
+            try { SaveGames(); dirty = false; Console.WriteLine("Ігри збережено у games.txt"); }
+            catch (IOException error) { Console.WriteLine("Помилка збереження: " + error.Message); }
+            catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на запис."); }
         }
     }
 }
