@@ -73,6 +73,7 @@ namespace GameLibrary
                 if (IsAdmin()) Console.WriteLine("7. Зберегти дані");
                 if (IsAdmin()) Console.WriteLine("8. Завантажити дані");
                 Console.WriteLine("9. Обмін CSV");
+                Console.WriteLine("16. Самоперевірка сховища");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -93,6 +94,7 @@ namespace GameLibrary
                     case "7": SaveAll(); Pause(); break;
                     case "8": LoadAll(); Pause(); break;
                     case "9": CsvMenu(); Pause(); break;
+                    case "16": SelfCheck(); Pause(); break;
                     case "0": if (dirty && ReadYesNo("Є незбережені зміни. Зберегти? (так/ні): ")) SaveAllIfAvailable(); running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -1099,6 +1101,23 @@ namespace GameLibrary
             if (count < 0 || count > Capacity) count = 0;
             if (genreCount < 0 || genreCount > GenreCapacity) genreCount = 0;
             if (userCount < 0 || userCount > UserCapacity) userCount = 0;
+        }
+
+        static void SelfCheck()
+        {
+            int errors = 0;
+            if (count < 0 || count > Capacity) { Console.WriteLine("Некоректна кількість ігор."); errors++; }
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] < 1 || titles[i] == null || studios[i] == null ||
+                    prices[i] < 0 || double.IsNaN(prices[i]) ||
+                    hours[i] < 0 || double.IsNaN(hours[i]) || ratings[i] < 1 || ratings[i] > 10)
+                { Console.WriteLine("Некоректна гра за індексом " + i); errors++; }
+                if (FindGenre(genreIds[i]) < 0) { Console.WriteLine("Невідомий жанр у грі №" + ids[i]); errors++; }
+                for (int j = 0; j < i; j++)
+                    if (ids[i] == ids[j]) { Console.WriteLine("Повторний код гри: " + ids[i]); errors++; }
+            }
+            Console.WriteLine($"Перевірено записів: {count}, помилок: {errors}.");
         }
     }
 }
