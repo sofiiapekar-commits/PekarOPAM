@@ -1,106 +1,51 @@
 using System;
+using System.IO;
 using System.Text;
 using System.Globalization;
-using System.IO;
 
 namespace GameLibrary
 {
     internal class Program
     {
+        const int Capacity = 100;
+        const int GenreCapacity = 20;
+        const int UserCapacity = 20;
+        static int[] ids = new int[Capacity];
+        static string[] titles = new string[Capacity];
+        static string[] studios = new string[Capacity];
+        static int[] genreIds = new int[Capacity];
+        static int[] years = new int[Capacity];
+        static double[] prices = new double[Capacity];
+        static double[] hours = new double[Capacity];
+        static int[] ratings = new int[Capacity];
+        static int count = 0;
+        static int nextId = 1;
+        static double[] oldPrices = new double[Capacity];
+        static int oldCount = 0;
+        static bool dirty = false;
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
-            double[] values = new double[100];
-            int count = 0;
+            Console.InputEncoding = Encoding.UTF8;
             bool running = true;
             while (running)
             {
-                ShowMenu();
+                Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
+                Console.WriteLine("1. Показати всі ігри");
+                Console.WriteLine("13. Попередні лабораторні №7–9");
+                Console.WriteLine("0. Вихід");
+                Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
                 switch (choice)
                 {
-                    case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowCostTable(); Pause(); break;
-                    case "3": ShowWeekTable(); Pause(); break;
-                    case "4": if (count < values.Length) { double value = ReadDouble("Ціна гри: ", 0, 100000); AddValue(values, ref count, value); Console.WriteLine("Додано. Кількість: " + count); } else Console.WriteLine("Масив заповнений."); Pause(); break;
-                    case "5": PrintValues(values, count); Pause(); break;
-                    case "6": FindMax(values, count, out double max, out int index); if (index < 0) Console.WriteLine("Немає значень."); else Console.WriteLine($"Максимум {max:F2} грн, номер {index + 1}"); Pause(); break;
-                    case "8": CompareParameters(); Pause(); break;
-                    case "7": int number = ReadInt("Номер для видалення: ", 1, 100); RemoveAt(values, ref count, number - 1); Pause(); break;
+                    case "1": ShowGames(); Pause(); break;
+                    case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
-                    default: Console.WriteLine("Невідомий пункт."); Pause(); break;
+                    default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
             }
-        }
-
-        static void ShowMenu()
-        {
-            Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
-            Console.WriteLine("1. Довідка");
-            Console.WriteLine("2. Таблиця вартості ігрового часу");
-            Console.WriteLine("3. Звіт за жанрами та днями");
-            Console.WriteLine("4. Додати ціну гри");
-            Console.WriteLine("5. Показати ціни");
-            Console.WriteLine("6. Максимальна ціна");
-            Console.WriteLine("8. Дослід із параметрами");
-            Console.WriteLine("7. Видалити ціну");
-            Console.WriteLine("0. Вихід");
-            Console.Write("Вибір: ");
-        }
-
-        static void ShowAbout()
-        {
-            Console.WriteLine("Тема: Бібліотека комп’ютерних ігор. Варіант 17.");
-            Console.WriteLine("Сутність: гра.");
-            Console.WriteLine("Поля: код int, назва string, студія string, жанр int,");
-            Console.WriteLine("рік виходу int, ціна double, години double, оцінка int.");
-            Console.WriteLine("Підсумки: витрати та години за жанрами.");
-        }
-
-        static double CalculateCost(double hours, double rate)
-        {
-            return hours * rate;
-        }
-        static void ShowCostTable()
-        {
-            double start = ReadDouble("Початок (год): ", 0.5, 20);
-            double finish = ReadDouble("Кінець (год): ", start, 30);
-            double step = ReadDouble("Крок (год): ", 0.1, 10);
-            PrintCostTable(start, finish, step);
-        }
-        static void PrintCostTable(double start, double finish, double step)
-        {
-            Console.WriteLine($"{"Годин",10}{"Вартість",14}");
-            for (double h = start; h <= finish + 0.00001; h += step)
-                Console.WriteLine($"{h,10:F1}{CalculateCost(h, 12.5),14:F2}");
-        }
-
-        static void ShowWeekTable()
-        {
-            int rows = ReadInt("Кількість жанрів (1-8): ", 1, 8);
-            int columns = ReadInt("Кількість днів (1-7): ", 1, 7);
-            int[] totals = new int[columns];
-            int all = 0;
-            Console.Write($"{"Жанр",12}");
-            for (int day = 0; day < columns; day++) Console.Write($"{day + 1,7}");
-            Console.WriteLine($"{"Разом",9}");
-            for (int i = 0; i < rows; i++)
-            {
-                int rowSum = 0;
-                Console.Write($"{i + 1,12}");
-                for (int j = 0; j < columns; j++)
-                {
-                    int value = (i + 2) * (j + 1);
-                    Console.Write($"{value,7}");
-                    rowSum += value;
-                    totals[j] += value;
-                }
-                all += rowSum;
-                Console.WriteLine($"{rowSum,9}");
-            }
-            Console.Write($"{"Разом",12}");
-            for (int i = 0; i < columns; i++) Console.Write($"{totals[i],7}");
-            Console.WriteLine($"{all,9}");
+            Console.WriteLine("Роботу завершено.");
         }
 
         static void Pause()
@@ -109,14 +54,28 @@ namespace GameLibrary
             Console.ReadLine();
             Console.Clear();
         }
-
+        static void SaveAllIfAvailable()
+        {
+            Console.WriteLine("Збереження буде в лабораторній №15.");
+        }
+        static bool ReadYesNo(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string answer = (Console.ReadLine() ?? "").Trim().ToLower();
+                if (answer == "так") return true;
+                if (answer == "ні") return false;
+                Console.WriteLine("Введіть так або ні.");
+            }
+        }
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
             {
                 Console.Write(prompt);
-                if (int.TryParse(Console.ReadLine(), out int value) && value >= min && value <= max) return value;
-                Console.WriteLine($"Введіть число від {min} до {max}.");
+                if (int.TryParse(Console.ReadLine(), out int number) && number >= min && number <= max) return number;
+                Console.WriteLine($"Введіть ціле число від {min} до {max}.");
             }
         }
         static double ReadDouble(string prompt, double min, double max)
@@ -125,54 +84,151 @@ namespace GameLibrary
             {
                 Console.Write(prompt);
                 string input = (Console.ReadLine() ?? "").Replace(',', '.');
-                if (double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
-                    && value >= min && value <= max) return value;
+                if (double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)
+                    && !double.IsNaN(number) && !double.IsInfinity(number) && number >= min && number <= max) return number;
                 Console.WriteLine($"Введіть число від {min} до {max}.");
             }
         }
-
-        static void AddValue(double[] values, ref int count, double value)
+        static string ReadText(string prompt)
         {
-            if (count >= values.Length) { Console.WriteLine("Масив заповнено."); return; }
-            values[count] = value;
-            count++;
+            while (true)
+            {
+                Console.Write(prompt);
+                string value = (Console.ReadLine() ?? "").Trim();
+
+                if (value.Length >= 2 && value.Length <= 70) return value;
+                Console.WriteLine("Назва повинна містити 2–70 символів. Використовуйте літери, пробіл, дефіс або апостроф.");
+            }
         }
-        static void PrintValues(double[] values, int count)
+        static bool RequireAdmin()
         {
-            if (count == 0) { Console.WriteLine("Значень немає."); return; }
-            for (int i = 0; i < count; i++) Console.WriteLine($"{i + 1,4} {values[i],10:F2}");
+            return true;
+        }
+        static void MarkDirty()
+        {
+            dirty = true;
+        }
+        static int FindIndexById(int id)
+        {
+            for (int i = 0; i < count; i++) if (ids[i] == id) return i;
+            return -1;
+        }
+        static void PrintHeader()
+        {
+            Console.WriteLine($"{"Код",4} {"Назва",-24} {"Студія",-18} {"Жанр",-16} {"Рік",5} {"Ціна",9} {"Години",9} {"Оцінка",7}");
+            Console.WriteLine(new string('-', 104));
+        }
+        static void PrintRow(int i)
+        {
+            string genre = genreIds[i].ToString();
+            Console.WriteLine($"{ids[i],4} {titles[i],-24} {studios[i],-18} {genre,-16} {years[i],5} {prices[i],9:F2} {hours[i],9:F1} {ratings[i],7}");
+        }
+        static void ShowGames()
+        {
+            if (count == 0) { Console.WriteLine("Записів поки немає."); return; }
+            PrintHeader();
+            for (int i = 0; i < count; i++) PrintRow(i);
+            Console.WriteLine("Кількість ігор: " + count);
+
         }
 
-        static void FindMax(double[] values, int count, out double max, out int index)
+        static void OldMenu()
+        {
+            bool running = true;
+            while (running)
+            {
+                Console.WriteLine("1. Таблиця вартості ігрового часу");
+                Console.WriteLine("2. Таблиця жанрів та днів");
+                Console.WriteLine("3. Додати ціну до масиву");
+                Console.WriteLine("4. Показати ціни");
+                Console.WriteLine("5. Найбільша ціна");
+                Console.WriteLine("6. Видалити ціну");
+                Console.WriteLine("7. Порівняння параметрів");
+                Console.WriteLine("0. Повернутися");
+                string answer = Console.ReadLine() ?? "";
+                switch (answer)
+                {
+                    case "1": ShowCostTable(); Pause(); break;
+                    case "2": ShowWeekTable(); Pause(); break;
+                    case "3": if (oldCount < oldPrices.Length) AddValue(oldPrices, ref oldCount, ReadDouble("Ціна: ", 0, 100000)); else Console.WriteLine("Масив заповнено."); Pause(); break;
+                    case "4": for (int i = 0; i < oldCount; i++) Console.WriteLine($"{i + 1} — {oldPrices[i]:F2}"); Pause(); break;
+                    case "5": FindMax(oldPrices, oldCount, out double max, out int idx); Console.WriteLine(idx == -1 ? "Значень немає." : $"Максимум: {max:F2}, номер {idx + 1}"); Pause(); break;
+                    case "6": RemoveAt(oldPrices, ref oldCount, ReadInt("Номер: ", 1, 100) - 1); Pause(); break;
+                    case "7": CompareParameters(); Pause(); break;
+                    case "0": running = false; break;
+                    default: Console.WriteLine("Такого пункту немає."); Pause(); break;
+                }
+            }
+        }
+        static void ShowCostTable()
+        {
+            double start = ReadDouble("Початок (год): ", 0.1, 50);
+            double finish = ReadDouble("Кінець (год): ", start, 100);
+            double step = ReadDouble("Крок (год): ", 0.1, 20);
+            Console.WriteLine($"{"Годин",10}{"Вартість",14}");
+            for (double h = start; h <= finish + 0.000001; h += step)
+                Console.WriteLine($"{h,10:F1}{h * 12.5,14:F2}");
+        }
+        static void ShowWeekTable()
+        {
+            int rows = ReadInt("Кількість жанрів: ", 1, 8);
+            int cols = ReadInt("Кількість днів: ", 1, 7);
+            int[] totals = new int[cols];
+            int all = 0;
+            Console.Write($"{"Жанр",10}");
+            for (int j = 0; j < cols; j++) Console.Write($"{j + 1,8}");
+            Console.WriteLine($"{"Разом",8}");
+            for (int i = 0; i < rows; i++)
+            {
+                int sum = 0;
+                Console.Write($"{i + 1,10}");
+                for (int j = 0; j < cols; j++)
+                {
+                    int value = (i + 1) * (j + 2);
+                    Console.Write($"{value,8}");
+                    totals[j] += value;
+                    sum += value;
+                }
+                all += sum;
+                Console.WriteLine($"{sum,8}");
+            }
+            Console.Write($"{"Разом",10}");
+            for (int j = 0; j < cols; j++) Console.Write($"{totals[j],8}");
+            Console.WriteLine($"{all,8}");
+        }
+        static void AddValue(double[] array, ref int length, double value)
+        {
+            if (length == array.Length) return;
+            array[length] = value;
+            length++;
+        }
+        static void FindMax(double[] array, int length, out double max, out int index)
         {
             max = 0;
             index = -1;
-            if (count == 0) return;
-            max = values[0];
+            if (length == 0) return;
+            max = array[0];
             index = 0;
-            for (int i = 1; i < count; i++)
-                if (values[i] > max) { max = values[i]; index = i; }
+            for (int i = 1; i < length; i++) if (array[i] > max) { max = array[i]; index = i; }
         }
-        static void ChangeNumber(int n) { n = 999; }
-        static void ChangeFirst(double[] values) { values[0] += 100; }
+        static void RemoveAt(double[] array, ref int length, int index)
+        {
+            if (index < 0 || index >= length) { Console.WriteLine("Невідомий номер."); return; }
+            for (int i = index; i < length - 1; i++) array[i] = array[i + 1];
+            length--;
+        }
+        static void ChangeNumber(int number) { number = 999; }
+        static void ChangeFirst(double[] array) { array[0] += 10; }
         static void CompareParameters()
         {
             int number = 5;
-            double[] values = { 10, 20 };
+            double[] array = { 10, 20 };
             Console.WriteLine("Число до: " + number);
             ChangeNumber(number);
             Console.WriteLine("Число після: " + number);
-            Console.WriteLine("Масив до: " + values[0]);
-            ChangeFirst(values);
-            Console.WriteLine("Масив після: " + values[0]);
-        }
-
-        static void RemoveAt(double[] values, ref int count, int index)
-        {
-            if (index < 0 || index >= count) { Console.WriteLine("Такого номера немає."); return; }
-            for (int i = index; i < count - 1; i++) values[i] = values[i + 1];
-            count--;
-            Console.WriteLine("Значення видалено.");
+            Console.WriteLine("Масив до: " + array[0]);
+            ChangeFirst(array);
+            Console.WriteLine("Масив після: " + array[0]);
         }
     }
 }
