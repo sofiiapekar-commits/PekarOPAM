@@ -49,6 +49,7 @@ namespace GameLibrary
                 Console.WriteLine("11. Довідник жанрів");
                 Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
+                Console.WriteLine("14. Коди символів і UTF-8");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -64,6 +65,7 @@ namespace GameLibrary
                     case "11": GenreMenu(); Pause(); break;
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
+                    case "14": ShowUnicode(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
@@ -663,6 +665,28 @@ namespace GameLibrary
             value = Normalize(value);
             if (mode == 2) return value.StartsWith(query, StringComparison.OrdinalIgnoreCase);
             return value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        static void ShowUnicode()
+        {
+            Console.Write("Введіть текст для аналізу: ");
+            string text = Console.ReadLine() ?? "";
+            Console.WriteLine($"{"Символ",12} {"Код",10} {"UTF-8",10}");
+            int symbols = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                string symbol = text[i].ToString();
+                int code = text[i];
+                if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                {
+                    symbol = text.Substring(i, 2);
+                    code = char.ConvertToUtf32(text[i], text[i + 1]);
+                    i++;
+                }
+                Console.WriteLine($"{symbol,12} {code,10} {Encoding.UTF8.GetByteCount(symbol),10}");
+                symbols++;
+            }
+            Console.WriteLine($"Символів: {symbols}, байтів UTF-8: {Encoding.UTF8.GetByteCount(text)}");
         }
     }
 }
