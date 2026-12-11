@@ -88,7 +88,7 @@ namespace GameLibrary
                     case "15": ChangePassword(); Pause(); break;
                     case "7": SaveAll(); Pause(); break;
                     case "8": LoadAll(); Pause(); break;
-                    case "0": running = false; break;
+                    case "0": if (dirty && ReadYesNo("Є незбережені зміни. Зберегти? (так/ні): ")) SaveAllIfAvailable(); running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
                 }
             }
