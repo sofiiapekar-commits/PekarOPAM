@@ -34,6 +34,7 @@ namespace GameLibrary
                 Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
                 Console.WriteLine("1. Показати всі ігри");
                 Console.WriteLine("2. Додати гру");
+                Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
@@ -42,6 +43,7 @@ namespace GameLibrary
                 {
                     case "1": ShowGames(); Pause(); break;
                     case "2": AddGame(); Pause(); break;
+                    case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
@@ -131,7 +133,8 @@ namespace GameLibrary
             PrintHeader();
             for (int i = 0; i < count; i++) PrintRow(i);
             Console.WriteLine("Кількість ігор: " + count);
-
+            Console.WriteLine("Витрачено грошей: " + TotalSpent(prices, count).ToString("F2"));
+            Console.WriteLine("Награно годин: " + TotalHours(hours, count).ToString("F1"));
         }
 
         static void AddRaw(int code, string title, string studio, int genre, int year, double price, double played, int rating)
@@ -162,6 +165,38 @@ namespace GameLibrary
             int rating = ReadInt("Оцінка (1–10): ", 1, 10);
             AddRaw(nextId, name, studio, genre, year, price, played, rating);
             Console.WriteLine("Додано гру №" + ids[count - 1]);
+        }
+
+        static double TotalSpent(double[] values, int length)
+        {
+            double total = 0;
+            for (int i = 0; i < length; i++) total += values[i];
+            return total;
+        }
+        static double TotalHours(double[] values, int length)
+        {
+            double total = 0;
+            for (int i = 0; i < length; i++) total += values[i];
+            return total;
+        }
+        static void SeedGames()
+        {
+            if (!RequireAdmin()) return;
+            string[] demoTitles = { "Майнкрафт", "Дота", "Терарія", "Відьмак", "Портал", "Стелларіс", "Стардью Веллі" };
+            string[] demoStudios = { "Моджанг", "Валв", "Релоджик", "Ред Проджект", "Валв", "Парадокс", "Консернд Ейп" };
+            int[] demoGenres = { 1, 2, 1, 4, 3, 2, 5 };
+            int[] demoYears = { 2011, 2013, 2011, 2015, 2007, 2016, 2016 };
+            double[] demoPrices = { 750, 0, 300, 900, 200, 600, 390 };
+            double[] demoHours = { 120, 410, 66, 95, 24, 56, 135 };
+            int[] demoRatings = { 9, 8, 9, 10, 9, 8, 10 };
+            int added = 0;
+            for (int i = 0; i < demoTitles.Length && count < Capacity; i++)
+            {
+                AddRaw(nextId, demoTitles[i], demoStudios[i], demoGenres[i], demoYears[i],
+                    demoPrices[i], demoHours[i], demoRatings[i]);
+                added++;
+            }
+            Console.WriteLine("Додано демонстраційних ігор: " + added);
         }
 
         static void OldMenu()
