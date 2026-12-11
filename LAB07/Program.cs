@@ -34,6 +34,7 @@ namespace GameLibrary
                 Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
                 Console.WriteLine("1. Показати всі ігри");
                 Console.WriteLine("2. Додати гру");
+                Console.WriteLine("3. Знайти гру");
                 Console.WriteLine("12. Додати приклади ігор");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("0. Вихід");
@@ -43,6 +44,7 @@ namespace GameLibrary
                 {
                     case "1": ShowGames(); Pause(); break;
                     case "2": AddGame(); Pause(); break;
+                    case "3": SearchGames(); Pause(); break;
                     case "12": SeedGames(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
@@ -296,6 +298,35 @@ namespace GameLibrary
             Console.WriteLine("Масив до: " + array[0]);
             ChangeFirst(array);
             Console.WriteLine("Масив після: " + array[0]);
+        }
+
+        static void SearchGames()
+        {
+            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
+            Console.WriteLine("1. За частиною назви");
+            Console.WriteLine("2. За діапазоном цін");
+            string choice = Console.ReadLine() ?? "";
+            int found = 0;
+            if (choice == "1")
+            {
+                string query = ReadText("Частина назви: ");
+
+                for (int i = 0; i < count; i++)
+                {
+                    bool match = titles[i].Contains(query);
+                    if (match) { if (found == 0) PrintHeader(); PrintRow(i); found++; }
+                }
+            }
+            else if (choice == "2")
+            {
+                double from = ReadDouble("Ціна від: ", 0, 100000);
+                double to = ReadDouble("Ціна до: ", from, 100000);
+                for (int i = 0; i < count; i++)
+                    if (prices[i] >= from && prices[i] <= to)
+                    { if (found == 0) PrintHeader(); PrintRow(i); found++; }
+            }
+            else { Console.WriteLine("Невідомий режим пошуку."); return; }
+            Console.WriteLine(found == 0 ? "Нічого не знайдено." : "Знайдено ігор: " + found);
         }
     }
 }
