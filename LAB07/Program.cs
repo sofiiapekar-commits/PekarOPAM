@@ -33,6 +33,7 @@ namespace GameLibrary
             {
                 Console.WriteLine("=== Бібліотека комп’ютерних ігор ===");
                 Console.WriteLine("1. Показати всі ігри");
+                Console.WriteLine("2. Додати гру");
                 Console.WriteLine("13. Попередні лабораторні №7–9");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Вибір: ");
@@ -40,6 +41,7 @@ namespace GameLibrary
                 switch (choice)
                 {
                     case "1": ShowGames(); Pause(); break;
+                    case "2": AddGame(); Pause(); break;
                     case "13": OldMenu(); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Такого пункту немає."); Pause(); break;
@@ -130,6 +132,36 @@ namespace GameLibrary
             for (int i = 0; i < count; i++) PrintRow(i);
             Console.WriteLine("Кількість ігор: " + count);
 
+        }
+
+        static void AddRaw(int code, string title, string studio, int genre, int year, double price, double played, int rating)
+        {
+            if (count >= Capacity) return;
+            ids[count] = code;
+            titles[count] = title;
+            studios[count] = studio;
+            genreIds[count] = genre;
+            years[count] = year;
+            prices[count] = price;
+            hours[count] = played;
+            ratings[count] = rating;
+            count++;
+            if (code >= nextId) nextId = code + 1;
+            MarkDirty();
+        }
+        static void AddGame()
+        {
+            if (!RequireAdmin()) return;
+            if (count >= Capacity) { Console.WriteLine("Сховище заповнене."); return; }
+            string name = ReadText("Назва гри: ");
+            string studio = ReadText("Студія: ");
+            int genre = ReadInt("Код жанру (1–20): ", 1, 20);
+            int year = ReadInt("Рік виходу: ", 1970, DateTime.Today.Year);
+            double price = ReadDouble("Ціна у гривнях: ", 0, 100000);
+            double played = ReadDouble("Награно годин: ", 0, 100000);
+            int rating = ReadInt("Оцінка (1–10): ", 1, 10);
+            AddRaw(nextId, name, studio, genre, year, price, played, rating);
+            Console.WriteLine("Додано гру №" + ids[count - 1]);
         }
 
         static void OldMenu()
