@@ -10,6 +10,8 @@ namespace GameLibrary
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+            double[] values = new double[100];
+            int count = 0;
             bool running = true;
             while (running)
             {
@@ -20,6 +22,8 @@ namespace GameLibrary
                     case "1": ShowAbout(); Pause(); break;
                     case "2": ShowCostTable(); Pause(); break;
                     case "3": ShowWeekTable(); Pause(); break;
+                    case "4": if (count < values.Length) { double value = ReadDouble("Ціна гри: ", 0, 100000); AddValue(values, ref count, value); Console.WriteLine("Додано. Кількість: " + count); } else Console.WriteLine("Масив заповнений."); Pause(); break;
+                    case "5": PrintValues(values, count); Pause(); break;
                     case "0": running = false; break;
                     default: Console.WriteLine("Невідомий пункт."); Pause(); break;
                 }
@@ -32,6 +36,8 @@ namespace GameLibrary
             Console.WriteLine("1. Довідка");
             Console.WriteLine("2. Таблиця вартості ігрового часу");
             Console.WriteLine("3. Звіт за жанрами та днями");
+            Console.WriteLine("4. Додати ціну гри");
+            Console.WriteLine("5. Показати ціни");
             Console.WriteLine("0. Вихід");
             Console.Write("Вибір: ");
         }
@@ -117,6 +123,18 @@ namespace GameLibrary
                     && value >= min && value <= max) return value;
                 Console.WriteLine($"Введіть число від {min} до {max}.");
             }
+        }
+
+        static void AddValue(double[] values, ref int count, double value)
+        {
+            if (count >= values.Length) { Console.WriteLine("Масив заповнено."); return; }
+            values[count] = value;
+            count++;
+        }
+        static void PrintValues(double[] values, int count)
+        {
+            if (count == 0) { Console.WriteLine("Значень немає."); return; }
+            for (int i = 0; i < count; i++) Console.WriteLine($"{i + 1,4} {values[i],10:F2}");
         }
     }
 }
