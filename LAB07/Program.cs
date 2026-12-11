@@ -1009,9 +1009,11 @@ namespace GameLibrary
         {
             Console.WriteLine("1. Експорт CSV");
             Console.WriteLine("2. Імпорт CSV");
+            Console.WriteLine("3. Перевірка CSV-лапок");
             string choice = Console.ReadLine() ?? "";
             if (choice == "1") ExportCsv();
             else if (choice == "2") ImportCsv();
+            else if (choice == "3") CheckCsvSample();
         }
 
         static string[] SplitCsv(string line)
@@ -1083,6 +1085,12 @@ namespace GameLibrary
             catch (DirectoryNotFoundException) { Console.WriteLine("Папку файлу не знайдено."); }
             catch (UnauthorizedAccessException) { Console.WriteLine("Немає доступу до CSV."); }
             catch (IOException error) { Console.WriteLine("Помилка читання CSV: " + error.Message); }
+        }
+
+        static void CheckCsvSample()
+        {
+            string[] examples = { "Проста гра", "Гра; Додаток", "Студія \"Нова\"" };
+            for (int i = 0; i < examples.Length; i++) Console.WriteLine(Escape(examples[i]));
         }
     }
 }
